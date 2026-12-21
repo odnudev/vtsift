@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --no-self-update
+          rustup default stable
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --release --locked --all-targets -- -D warnings
+      # 100 million random bytes, as the README says.
+      - name: Tests
+        run: cargo test --release --locked
+        env:
+          VTSIFT_BYTES: "100000000"
+      - name: The crate as crates.io would get it
+        run: cargo package --locked
+
+  # Each planted bug has to fail a test, or the tests check less than they seem to.
+  planted:
+    name: planted bugs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+      - name: Plant 12 bugs, one at a time
+        run: python3 scripts/plant-bugs.py
+
+  # The oldest Rust it builds with: rust-version in Cargo.toml.
+  msrv:
+    name: Rust 1.88
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: rustup toolchain install 1.88 --profile minimal --no-self-update
+      - name: Check
+        run: cargo +1.88 check --locked --all-targets

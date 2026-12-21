@@ -1,0 +1,21 @@
+[package]
+name = "vtsift"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Every byte a terminal program prints, classified as vte 0.15 reads it: text, a control, or a kind of escape sequence"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/odnudev/vtsift"
+readme = "README.md"
+keywords = ["terminal", "vte", "ansi", "escape-sequences", "parser"]
+categories = ["parser-implementations", "command-line-interface", "no-std"]
+# The planted-bug script and CI work on a checkout, not on the crate.
+exclude = [".github/", "scripts/"]
+
+[dependencies]
+
+[dev-dependencies]
+vte = "=0.15.0"
+
+[profile.test]
+opt-level = 3
